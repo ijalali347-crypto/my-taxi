@@ -384,15 +384,19 @@ function showTaxiScreen(name,focus=false){
 "use strict";
 
 const COMPANIES = {
-  arabia: {name: "ARABIA TAXI", target: 350, fuel: 0.91, booking: 7, rta: 2},
+  arabia: {name: "ARABIA TAXI", target: 350, fuel: 0.78, booking: 7, rta: 2},
   dtc: {name: "DTC DRIVER’S", target: 425, fuel: 0.66, booking: 7, rta: 2},
   kabi: {name: "KABI TAXI", target: 360, fuel: 0.92, booking: 7, rta: 2}
 };
-// Rates from before 5 November 2026 remain unchanged in saved history.
+// Keep historical rates unchanged for previously saved dates.
 const RATE_CHANGE_DATE = "2026-11-05";
+const ARABIA_FUEL_CHANGE_DATE = "2026-12-03";
 const PREVIOUS_RATES = {
   arabia: {fuel: 0.85, booking: 6},
   kabi: {fuel: 0.86, booking: 7}
+};
+const INTERMEDIATE_RATES = {
+  arabia: {fuel: 0.91, booking: 7}
 };
 let companyId = "arabia";
 try {const chosen=localStorage.getItem("taxi-selected-company");if(COMPANIES[chosen])companyId=chosen;}catch(error){}
@@ -465,6 +469,9 @@ function isOff(record){return record?.status==="breakdown"||record?.status==="ac
 function ratesForDate(date) {
   if (date < RATE_CHANGE_DATE && PREVIOUS_RATES[companyId]) {
     return {...company, ...PREVIOUS_RATES[companyId]};
+  }
+  if (companyId === "arabia" && date < ARABIA_FUEL_CHANGE_DATE) {
+    return {...company, ...INTERMEDIATE_RATES.arabia};
   }
   return company;
 }
