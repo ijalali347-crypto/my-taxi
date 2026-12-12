@@ -82,10 +82,10 @@ main{padding:14px}
 <h1><img class="appLogo" src="./icons/taxi-logo.svg" alt="">Taxi Collection Tracker</h1>
 <p class="muted">Daily collections and monthly targets</p>
 <label>Taxi company<select id="company"><option value="arabia">ARABIA TAXI</option><option value="dtc">DTC DRIVER’S</option><option value="kabi">KABI TAXI</option></select></label>
+<label>Shift<select id="shift"><option value="day">Day shift</option><option value="night">Night shift</option></select></label>
 <div id="kabiOptions" class="fields" hidden>
 <label>Vehicle<select id="kabiVehicle"><option value="innova">Toyota Innova</option><option value="camry">Toyota Camry</option><option value="sonata">Hyundai Sonata</option></select></label>
-<label>Shift<select id="kabiShift"><option value="day">Day shift</option><option value="night">Night shift</option></select></label>
-<p class="muted" style="grid-column:1/-1">Collections and backups are kept separately for each vehicle and shift.</p>
+<p class="muted" style="grid-column:1/-1">KABI collections and backups are kept separately for each vehicle and shift. Day shift booking is AED 4.50; night shift booking is AED 7. RTA is AED 2 per customer on both shifts.</p>
 </div><p class="muted" id="companyRates"></p>
 
 <section class="panel" id="installPanel" style="margin:18px 0">
@@ -358,7 +358,7 @@ function showTaxiScreen(name,focus=false){
   screens.dashboard.append(fold("Salary and commission",[document.getElementById("arabiaSalary"),salaryNote]),fold("Saved collections and backups",[document.getElementById("history").closest("section.panel")]));
   const settings=document.createElement("section");settings.className="panel";
   const heading=document.createElement("h2");heading.textContent="Settings";
-  settings.append(heading,document.getElementById("company").closest("label"),document.getElementById("kabiOptions"));
+  settings.append(heading,document.getElementById("company").closest("label"),document.getElementById("shift").closest("label"),document.getElementById("kabiOptions"));
   screens.more.append(settings,document.getElementById("partnershipSection"),document.getElementById("installPanel"),fold("Saved data and recovery",[document.getElementById("storageNotice").closest("section.panel")]),main.querySelector("footer"));
   layout.remove();
   main.querySelector("h1").textContent="🚕 My Taxi";
@@ -397,18 +397,23 @@ const KABI_VEHICLES = {
   camry: {name:"Toyota Camry",day:365,night:410},
   sonata: {name:"Hyundai Sonata",day:315,night:315}
 };
-let kabiVehicle="innova",kabiShift="day";
+let kabiVehicle="innova",shift="day";
 try {
   const v=localStorage.getItem("taxi-kabi-vehicle");
-  const s=localStorage.getItem("taxi-kabi-shift");
+  const s=localStorage.getItem("taxi-shift-"+companyId)||(companyId==="kabi"?localStorage.getItem("taxi-kabi-shift"):null);
   if(KABI_VEHICLES[v])kabiVehicle=v;
-  if(["day","night"].includes(s))kabiShift=s;
+  if(["day","night"].includes(s))shift=s;
 }catch(error){}
-const profileId=companyId==="kabi"?kabiVehicle+"-"+kabiShift:null;
+const profileId=companyId==="kabi"?kabiVehicle+"-"+shift:null;
 const company = {...COMPANIES[companyId]};
+// Day shift booking charge is AED 4.50 in every company; night stays AED 7. RTA stays AED 2.
+company.booking=shift==="day"?4.5:7;
+company.rta=2;
 if(companyId==="kabi") {
-  company.target=KABI_VEHICLES[kabiVehicle][kabiShift];
-  company.name+=" · "+KABI_VEHICLES[kabiVehicle].name+" · "+kabiShift+" shift";
+  company.target=KABI_VEHICLES[kabiVehicle][shift];
+  company.name+=" · "+KABI_VEHICLES[kabiVehicle].name+" · "+shift+" shift";
+} else {
+  company.name+=" · "+shift+" shift";
 }
 const KEY = companyId === "arabia" ? "taxi-collection-v1" : companyId==="dtc" ? "taxi-collection-dtc-v1" : "taxi-collection-kabi-"+profileId+"-v1";
 const DAILY_TARGET = company.target;
@@ -459,16 +464,16 @@ function validRecord(record) {
 
 function isOff(record){return record?.status==="breakdown"||record?.status==="accident";}
 function ratesForDate(date) {
+  let rates=company;
   if (date < RATE_CHANGE_DATE && PREVIOUS_RATES[companyId]) {
-    return {...company, ...PREVIOUS_RATES[companyId]};
+    rates={...company, ...PREVIOUS_RATES[companyId]};
+  } else if (companyId === "arabia" && date < ARABIA_FUEL_CHANGE_DATE) {
+    rates={...company, ...INTERMEDIATE_RATES.arabia};
+  } else if (companyId === "kabi" && date < KABI_FUEL_CHANGE_DATE) {
+    rates={...company, ...INTERMEDIATE_RATES.kabi};
   }
-  if (companyId === "arabia" && date < ARABIA_FUEL_CHANGE_DATE) {
-    return {...company, ...INTERMEDIATE_RATES.arabia};
-  }
-  if (companyId === "kabi" && date < KABI_FUEL_CHANGE_DATE) {
-    return {...company, ...INTERMEDIATE_RATES.kabi};
-  }
-  return company;
+  // Booking depends on shift in every company: day AED 4.50, night as before. RTA AED 2.
+  return {...rates, booking: shift==="day"?4.5:rates.booking, rta:2};
 }
 function calculate(record, date=$("date")?.value||today()) {
   if(isOff(record))return {fuel:0,booking:0,rta:0,deductions:0,net:0};
@@ -1135,21 +1140,22 @@ $("csv").onclick = () => {
 $("company").value=companyId;
 $("kabiOptions").hidden=companyId!=="kabi";
 $("kabiVehicle").value=kabiVehicle;
-$("kabiShift").value=kabiShift;
+$("shift").value=shift;
 function switchKabiProfile(){
   const current=records[$("date").value];
   const dirty=Number($("halabPeak").value)!==(current?.halabPeak??0)||Number($("posTips").value)!==(current?.posTips??0)||fields.some(key=>$(key).value!==""&&Number($(key).value)!==(current?current[key]:0));
   if((dirty||$("dayStatus").value!==(current?.status||"working"))&&!confirm("Change vehicle or shift? Unsaved form entries will be lost.")){
-    $("kabiVehicle").value=kabiVehicle;$("kabiShift").value=kabiShift;return;
+    $("kabiVehicle").value=kabiVehicle;$("shift").value=shift;return;
   }
   try{
     localStorage.setItem("taxi-kabi-vehicle",$("kabiVehicle").value);
-    localStorage.setItem("taxi-kabi-shift",$("kabiShift").value);
+    localStorage.setItem("taxi-shift-"+companyId,$("shift").value);
+    if(companyId==="kabi")localStorage.setItem("taxi-kabi-shift",$("shift").value);
     window.location.reload();
   }catch(error){$("message").textContent="Unable to save vehicle and shift. Check browser storage settings.";}
 }
 $("kabiVehicle").addEventListener("change",switchKabiProfile);
-$("kabiShift").addEventListener("change",switchKabiProfile);
+$("shift").addEventListener("change",switchKabiProfile);
 function renderRatesForDate(date){
   const rates=ratesForDate(date);
   $("companyRates").textContent=company.name+" · Daily target "+money(DAILY_TARGET)+" · Fuel "+money(rates.fuel)+"/hired km · Booking "+money(rates.booking)+" · RTA "+money(rates.rta)+"/trip";
