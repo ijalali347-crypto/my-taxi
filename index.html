@@ -597,14 +597,23 @@ function syncDayStatus(){
 function shiftDate(date,days){
  const d=new Date(date+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+days);return d.toISOString().slice(0,10);
 }
+function cycleStartDay(){
+ // Target month cycles: DTC 21st-20th; KABI day shift 17th-16th; KABI night shift 16th-15th.
+ if(companyId==="dtc")return 21;
+ if(companyId==="kabi")return shift==="day"?17:16;
+ return 1;
+}
 function monthForDate(date){
- if(companyId!=="dtc"||Number(date.slice(8))<21)return date.slice(0,7);
+ const startDay=cycleStartDay();
+ if(startDay===1||Number(date.slice(8))<startDay)return date.slice(0,7);
  return shiftDate(date.slice(0,7)+"-01",32).slice(0,7);
 }
 function targetPeriod(month){
  const [year,number]=month.split("-").map(Number);
- const end=companyId==="dtc"?month+"-20":new Date(Date.UTC(year,number,0,12)).toISOString().slice(0,10);
- const start=companyId==="dtc"?shiftDate(month+"-01",-1).slice(0,7)+"-21":month+"-01";
+ const startDay=cycleStartDay();
+ const pad=n=>String(n).padStart(2,"0");
+ const end=startDay===1?new Date(Date.UTC(year,number,0,12)).toISOString().slice(0,10):month+"-"+pad(startDay-1);
+ const start=startDay===1?month+"-01":shiftDate(month+"-01",-1).slice(0,7)+"-"+pad(startDay);
  const dates=[];for(let date=start;date<=end;date=shiftDate(date,1))dates.push(date);
  return {start,end,dates};
 }
@@ -822,8 +831,8 @@ function render() {
   if (!/^\d{4}-\d{2}$/.test($("month").value)) return;
 
   const summary = monthSummary();
-  $("dtcPeriodNotice").hidden=companyId!=="dtc";
-  $("dtcPeriodNotice").textContent="DTC target cycle: "+summary.start+" to "+summary.end+" · "+summary.count+" calendar days. Month picker selects the month in which the cycle ends.";
+  $("dtcPeriodNotice").hidden=cycleStartDay()===1;
+  $("dtcPeriodNotice").textContent=(companyId==="dtc"?"DTC":("KABI "+shift+" shift"))+" target cycle: "+summary.start+" to "+summary.end+" · "+summary.count+" calendar days. Month picker selects the month in which the cycle ends.";
   renderArabiaSalary(summary);
   renderCollectionChart(summary);
 
