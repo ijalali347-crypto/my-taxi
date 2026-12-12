@@ -376,17 +376,19 @@ function showTaxiScreen(name,focus=false){
 const COMPANIES = {
   arabia: {name: "ARABIA TAXI", target: 350, fuel: 0.78, booking: 7, rta: 2},
   dtc: {name: "DTC DRIVER’S", target: 425, fuel: 0.66, booking: 7, rta: 2},
-  kabi: {name: "KABI TAXI", target: 360, fuel: 0.92, booking: 7, rta: 2}
+  kabi: {name: "KABI TAXI", target: 360, fuel: 0.79, booking: 7, rta: 2}
 };
 // Keep historical rates unchanged for previously saved dates.
 const RATE_CHANGE_DATE = "2026-11-05";
 const ARABIA_FUEL_CHANGE_DATE = "2026-12-03";
+const KABI_FUEL_CHANGE_DATE = "2026-12-05";
 const PREVIOUS_RATES = {
   arabia: {fuel: 0.85, booking: 6},
   kabi: {fuel: 0.86, booking: 7}
 };
 const INTERMEDIATE_RATES = {
-  arabia: {fuel: 0.91, booking: 7}
+  arabia: {fuel: 0.91, booking: 7},
+  kabi: {fuel: 0.92, booking: 7}
 };
 let companyId = "arabia";
 try {const chosen=localStorage.getItem("taxi-selected-company");if(COMPANIES[chosen])companyId=chosen;}catch(error){}
@@ -462,6 +464,9 @@ function ratesForDate(date) {
   }
   if (companyId === "arabia" && date < ARABIA_FUEL_CHANGE_DATE) {
     return {...company, ...INTERMEDIATE_RATES.arabia};
+  }
+  if (companyId === "kabi" && date < KABI_FUEL_CHANGE_DATE) {
+    return {...company, ...INTERMEDIATE_RATES.kabi};
   }
   return company;
 }
