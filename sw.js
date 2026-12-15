@@ -1,5 +1,5 @@
 "use strict";
-const CACHE_NAME = "taxi-offline-" + new URL(self.registration.scope).pathname + "-v35";
+const CACHE_NAME = "taxi-offline-" + new URL(self.registration.scope).pathname + "-v36";
 const ASSETS = ["index.html","manifest.webmanifest","icons/taxi-192.png","icons/taxi-512.png","icons/taxi-180.png","icons/taxi-logo.svg"].map(path=>new URL(path,self.registration.scope).href);
 const APP = new URL("index.html", self.registration.scope).href;
 self.addEventListener("install", event => {
@@ -8,12 +8,17 @@ self.addEventListener("install", event => {
     const response = await fetch(new Request(APP, {cache: "reload"}));
     if (!response.ok) throw new Error("Unable to cache taxi app");
     await cache.put(APP, response);
-    await cache.addAll(ASSETS.filter(url=>url!==APP));
+    // One missing icon must not stop the whole offline install.
+    await Promise.allSettled(ASSETS.filter(url=>url!==APP).map(url=>cache.add(url)));
     await self.skipWaiting();
   })());
 });
 self.addEventListener("activate", event => {
-  event.waitUntil(self.clients.claim());
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(key => key.startsWith("taxi-offline-") && key !== CACHE_NAME).map(key => caches.delete(key)));
+    await self.clients.claim();
+  })());
 });
 self.addEventListener("message", event => {
   if (event.data === "CHECK_OFFLINE" && event.ports[0]) {

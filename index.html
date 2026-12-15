@@ -135,48 +135,48 @@ main{padding:14px}
 <p id="receiptStatus" role="status" aria-live="polite"></p>
 <section id="receiptReview" hidden>
 <div class="fields">
-<label>Total Amount — AED<input id="receiptTotal" type="number" min="0" max="1000000" step="0.01"></label>
-<label>Shift Discount — AED<input id="receiptDiscount" type="number" min="0" max="1000000" step="0.01"></label>
-<label>Receipt Shift Total (after discount) — AED<input id="receiptShift" type="number" min="0" max="1000000" step="0.01"></label>
-<label>Paid in Careem — AED<input id="receiptCareem" type="number" min="0" max="1000000" step="0.01"></label>
-<label>Hired kilometres<input id="receiptKm" type="number" min="0" max="1000000" step="0.01"></label>
-<label>Shift trips<input id="receiptTrips" type="number" min="0" max="1000000" step="1"></label>
-<label>Bookings<input id="receiptBookings" type="number" min="0" max="1000000" step="1"></label>
-<label>Total tollways — AED<input id="receiptTolls" type="number" min="0" max="1000000" step="0.01"></label>
+<label>Total Amount — AED<input id="receiptTotal" type="number" min="0" max="1000000" step="0.01" inputmode="decimal"></label>
+<label>Shift Discount — AED<input id="receiptDiscount" type="number" min="0" max="1000000" step="0.01" inputmode="decimal"></label>
+<label>Receipt Shift Total (after discount) — AED<input id="receiptShift" type="number" min="0" max="1000000" step="0.01" inputmode="decimal"></label>
+<label>Paid in Careem — AED<input id="receiptCareem" type="number" min="0" max="1000000" step="0.01" inputmode="decimal"></label>
+<label>Hired kilometres<input id="receiptKm" type="number" min="0" max="1000000" step="0.01" inputmode="decimal"></label>
+<label>Shift trips<input id="receiptTrips" type="number" min="0" max="1000000" step="1" inputmode="numeric"></label>
+<label>Bookings<input id="receiptBookings" type="number" min="0" max="1000000" step="1" inputmode="numeric"></label>
+<label>Total tollways — AED<input id="receiptTolls" type="number" min="0" max="1000000" step="0.01" inputmode="decimal"></label>
 </div>
 <p><strong id="receiptCombined"></strong></p>
 <small>Collection = Total Amount + Paid in Careem. If Total Amount is blank, enter Shift Total and Shift Discount instead. The discount is included only once. Discounted trips are already included in Shift Trips. Other receipt amounts are not added again. Select the correct collection date below.</small>
 <p><button type="button" id="applyReceipt">Use reviewed values</button><button type="button" class="secondary" id="manualReceipt">Enter manually</button></p>
 </section>
 </div>
-<form id="form">
+<form id="form" novalidate>
 <label>Date<input type="date" id="date" required></label>
 <label>Day status<select id="dayStatus"><option value="working">Working day</option><option value="breakdown">Not working — taxi breakdown</option><option value="accident">Not working — taxi accident</option></select></label>
 <small>Save the non-working day to remove its daily target. Missing entries still count toward the target.</small>
 
 <div class="fields">
 <label>Total money (before discount, including Careem, POS tips and Halab Peak) — AED
-<input type="number" id="meter" min="0" step="0.01" required>
+<input type="number" id="meter" min="0" step="0.01" required inputmode="decimal">
 </label>
 
 <label>Hired kilometres
-<input type="number" id="km" min="0" step="0.01" required>
+<input type="number" id="km" min="0" step="0.01" required inputmode="decimal">
 </label>
 
 <label>Total customers / trips
-<input type="number" id="customers" min="0" step="1" required>
+<input type="number" id="customers" min="0" step="1" required inputmode="numeric">
 </label>
 
 <label>Booking customers
-<input type="number" id="bookings" min="0" step="1" required>
+<input type="number" id="bookings" min="0" step="1" required inputmode="numeric">
 </label>
 
 <label>Tollgate charges — AED
-<input type="number" id="tolls" min="0" step="0.01" value="0" required>
+<input type="number" id="tolls" min="0" step="0.01" value="0" required inputmode="decimal">
 </label>
 </div>
 
-<label>Halab Peak — AED<input type="number" id="halabPeak" min="0" max="1000000" step="0.01" value="0" required></label><small>Included in Total money. Removed from normal collection and split separately: 40% driver, 60% company.</small><label>POS tips — AED<input type="number" id="posTips" min="0" max="1000000" step="0.01" value="0" required></label><small>POS tips are already included in Total money above. They are subtracted once to get your taxi collection and saved separately as monthly tips.</small><p><small>Booking customers must also be included in total customers.</small></p>
+<label>Halab Peak — AED<input type="number" id="halabPeak" min="0" max="1000000" step="0.01" value="0" required inputmode="decimal"></label><small>Included in Total money. Removed from normal collection and split separately: 40% driver, 60% company.</small><label>POS tips — AED<input type="number" id="posTips" min="0" max="1000000" step="0.01" value="0" required inputmode="decimal"></label><small>POS tips are already included in Total money above. They are subtracted once to get your taxi collection and saved separately as monthly tips.</small><p><small>Booking customers must also be included in total customers.</small></p>
 
 <div class="breakdown">
 <p><span>POS tips removed from total money</span><span id="removedPosTips"></span></p>
@@ -309,6 +309,10 @@ They do not sync between phones. Download backups regularly.
 </main>
 
 <script>
+// Older phone browsers: small compatibility helpers so the app still starts and saves.
+if(!Element.prototype.replaceChildren){Element.prototype.replaceChildren=function(){while(this.firstChild)this.removeChild(this.firstChild);for(var i=0;i<arguments.length;i++)this.append(arguments[i]);};}
+if(!Array.prototype.at){Array.prototype.at=function(n){return this[n<0?this.length+n:n];};}
+if(!Object.hasOwn){Object.hasOwn=function(o,k){return Object.prototype.hasOwnProperty.call(o,k);};}
 function showTaxiScreen(name,focus=false){
   const buttons=[...document.querySelectorAll("#taxiTabs [data-screen]")];
   name=["settings","partnership","more"].includes(name)?"more":"dashboard";
@@ -362,7 +366,7 @@ function showTaxiScreen(name,focus=false){
   screens.more.append(settings,document.getElementById("partnershipSection"),document.getElementById("installPanel"),fold("Saved data and recovery",[document.getElementById("storageNotice").closest("section.panel")]),main.querySelector("footer"));
   layout.remove();
   main.querySelector("h1").textContent="🚕 My Taxi";
-  const subtitle=main.querySelector("p.muted");subtitle.textContent="Your collections, calendar and targets in one place";
+  const subtitle=main.querySelector("p.muted");subtitle.textContent="Your collections, calendar and targets in one place · v36";
   subtitle.after(nav);
   config.forEach(([name])=>main.append(screens[name]));
   let selected="dashboard";try{selected=sessionStorage.getItem("taxi-active-screen")||selected;}catch(error){}
@@ -581,6 +585,7 @@ $("recoverLocal").onclick=()=>{
   }catch(error){$("storageNotice").textContent="Unable to read recovery copies.";}
 };
 storageInventory();
+if(storageBlocked)$("message").textContent="Saving is blocked on this device/browser: saved data cannot be accessed safely. Open the app in Chrome (not private/incognito), allow site storage, then reopen. Your entered numbers will not save until this is fixed.";
 
 function readForm() {
   const status=$("dayStatus").value;
@@ -1001,6 +1006,15 @@ $("form").addEventListener("submit", event => {
   const date = $("date").value;
   const record = readForm();
 
+  if($("dayStatus").value==="working"){
+    const names={meter:"Total money",km:"Hired kilometres",customers:"Total customers / trips",bookings:"Booking customers"};
+    const missing=["meter","km","customers","bookings"].filter(key=>$(key).value.trim()==="");
+    if(missing.length){
+      $("message").textContent="Please enter "+missing.map(key=>names[key]).join(", ")+" before saving. Enter 0 only if it is really zero.";
+      $(missing[0]).focus();$(missing[0]).scrollIntoView({behavior:"smooth",block:"center"});
+      return;
+    }
+  }
   if (!validDate(date) || !validRecord(record)) {
     $("message").textContent =
       "Check your entries. Booking customers cannot exceed total customers.";
@@ -1388,7 +1402,7 @@ setInterval(() => {
   navigator.serviceWorker.addEventListener("controllerchange", check);
   window.addEventListener("online", check);
   window.addEventListener("offline", check);
-  navigator.serviceWorker.register("./sw.js").then(async () => {
+  navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(async () => {
     await navigator.serviceWorker.ready;
     check();
   }).catch(() => {
@@ -1449,7 +1463,7 @@ async function request(method,path="",data=null,privateRequest=false){
   const value=token(method==="POST");if(!value)throw Error("Use the device where you posted, or restore your editing key.");
   headers["x-edit-token"]=value;
  }
- const response=await fetch(endpoint+path,{method,headers,body:data?JSON.stringify(data):undefined,signal:AbortSignal.timeout(20000),cache:"no-store"});
+ const response=await fetch(endpoint+path,{method,headers,body:data?JSON.stringify(data):undefined,signal:(window.AbortSignal&&AbortSignal.timeout?AbortSignal.timeout(20000):undefined),cache:"no-store"});
  let result;try{result=await response.json();}catch{throw Error("Partnership service unavailable. Try again online.");}
  if(!response.ok)throw Error(result.error||"Unable to complete this request.");
  return result;
