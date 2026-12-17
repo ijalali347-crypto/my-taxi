@@ -85,7 +85,7 @@ main{padding:14px}
 <label>Shift<select id="shift"><option value="day">Day shift</option><option value="night">Night shift</option></select></label>
 <div id="kabiOptions" class="fields" hidden>
 <label>Vehicle<select id="kabiVehicle"><option value="innova">Toyota Innova</option><option value="camry">Toyota Camry</option><option value="sonata">Hyundai Sonata</option></select></label>
-<p class="muted" style="grid-column:1/-1">KABI collections and backups are kept separately for each vehicle and shift. Day shift booking is AED 4.50; night shift booking is AED 7. RTA is AED 2 per customer on both shifts.</p>
+<p class="muted" style="grid-column:1/-1">KABI collections and backups are kept separately for each vehicle and shift. Day shift booking is AED 5; night shift booking is AED 7. RTA is AED 2 per customer on both shifts.</p>
 </div><p class="muted" id="companyRates"></p>
 
 <section class="panel" id="installPanel" style="margin:18px 0">
@@ -366,7 +366,7 @@ function showTaxiScreen(name,focus=false){
   screens.more.append(settings,document.getElementById("partnershipSection"),document.getElementById("installPanel"),fold("Saved data and recovery",[document.getElementById("storageNotice").closest("section.panel")]),main.querySelector("footer"));
   layout.remove();
   main.querySelector("h1").textContent="🚕 My Taxi";
-  const subtitle=main.querySelector("p.muted");subtitle.textContent="Your collections, calendar and targets in one place · v36";
+  const subtitle=main.querySelector("p.muted");subtitle.textContent="Your collections, calendar and targets in one place · v37";
   subtitle.after(nav);
   config.forEach(([name])=>main.append(screens[name]));
   let selected="dashboard";try{selected=sessionStorage.getItem("taxi-active-screen")||selected;}catch(error){}
@@ -410,8 +410,8 @@ try {
 }catch(error){}
 const profileId=companyId==="kabi"?kabiVehicle+"-"+shift:null;
 const company = {...COMPANIES[companyId]};
-// Day shift booking charge is AED 4.50 in every company; night stays AED 7. RTA stays AED 2.
-company.booking=shift==="day"?4.5:7;
+// Day shift booking charge is AED 5 in every company; night stays AED 7. RTA stays AED 2.
+company.booking=shift==="day"?5:7;
 company.rta=2;
 if(companyId==="kabi") {
   company.target=KABI_VEHICLES[kabiVehicle][shift];
@@ -476,8 +476,8 @@ function ratesForDate(date) {
   } else if (companyId === "kabi" && date < KABI_FUEL_CHANGE_DATE) {
     rates={...company, ...INTERMEDIATE_RATES.kabi};
   }
-  // Booking depends on shift in every company: day AED 4.50, night as before. RTA AED 2.
-  return {...rates, booking: shift==="day"?4.5:rates.booking, rta:2};
+  // Booking depends on shift in every company: day AED 5, night as before. RTA AED 2.
+  return {...rates, booking: shift==="day"?5:rates.booking, rta:2};
 }
 function calculate(record, date=$("date")?.value||today()) {
   if(isOff(record))return {fuel:0,booking:0,rta:0,deductions:0,net:0};
