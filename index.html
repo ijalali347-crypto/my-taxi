@@ -366,7 +366,7 @@ function showTaxiScreen(name,focus=false){
   screens.more.append(settings,document.getElementById("partnershipSection"),document.getElementById("installPanel"),fold("Saved data and recovery",[document.getElementById("storageNotice").closest("section.panel")]),main.querySelector("footer"));
   layout.remove();
   main.querySelector("h1").textContent="🚕 My Taxi";
-  const subtitle=main.querySelector("p.muted");subtitle.textContent="Your collections, calendar and targets in one place · v37";
+  const subtitle=main.querySelector("p.muted");subtitle.textContent="Your collections, calendar and targets in one place · v38";
   subtitle.after(nav);
   config.forEach(([name])=>main.append(screens[name]));
   let selected="dashboard";try{selected=sessionStorage.getItem("taxi-active-screen")||selected;}catch(error){}
@@ -379,7 +379,7 @@ function showTaxiScreen(name,focus=false){
 
 const COMPANIES = {
   arabia: {name: "ARABIA TAXI", target: 350, fuel: 0.78, booking: 7, rta: 2},
-  dtc: {name: "DTC DRIVER’S", target: 425, fuel: 0.66, booking: 7, rta: 2},
+  dtc: {name: "DTC DRIVER’S", target: 420, fuel: 0.66, booking: 7, rta: 2},
   kabi: {name: "KABI TAXI", target: 360, fuel: 0.79, booking: 7, rta: 2}
 };
 // Keep historical rates unchanged for previously saved dates.
