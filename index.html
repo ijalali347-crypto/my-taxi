@@ -12,6 +12,7 @@ main{max-width:1050px;margin:auto;padding:20px}
 h1{margin-bottom:6px;display:flex;align-items:center;gap:10px}.appLogo{width:46px;height:46px;object-fit:contain}
 h2{font-size:20px}
 small,.muted{color:#60776e}
+.appByline{margin:2px 0 14px;color:#12644e;font-size:14px;font-weight:bold;letter-spacing:.2px}
 .hero{background:#123c35;color:white;padding:25px;border-radius:20px;margin:20px 0}
 .hero small{color:#c0dccf}
 .hero strong{display:block;font-size:38px;margin:12px 0}
@@ -81,6 +82,7 @@ main{padding:14px}
 <main>
 <h1><img class="appLogo" src="./icons/taxi-logo.svg" alt="">Taxi Collection Tracker</h1>
 <p class="muted">Daily collections and monthly targets</p>
+<p class="appByline">my taxi by ÍBRÀHÎM JÀLÁLÎ</p>
 <label>Taxi company<select id="company"><option value="arabia">ARABIA TAXI</option><option value="dtc">DTC DRIVER’S</option><option value="kabi">KABI TAXI</option></select></label>
 <label>Shift<select id="shift"><option value="day">Day shift</option><option value="night">Night shift</option></select></label>
 <div id="kabiOptions" class="fields" hidden>
@@ -366,8 +368,8 @@ function showTaxiScreen(name,focus=false){
   screens.more.append(settings,document.getElementById("partnershipSection"),document.getElementById("installPanel"),fold("Saved data and recovery",[document.getElementById("storageNotice").closest("section.panel")]),main.querySelector("footer"));
   layout.remove();
   main.querySelector("h1").textContent="🚕 My Taxi";
-  const subtitle=main.querySelector("p.muted");subtitle.textContent="Your collections, calendar and targets in one place · v38";
-  subtitle.after(nav);
+  const subtitle=main.querySelector("p.muted");subtitle.textContent="Your collections, calendar and targets in one place · v39";
+  main.querySelector(".appByline").after(nav);
   config.forEach(([name])=>main.append(screens[name]));
   let selected="dashboard";try{selected=sessionStorage.getItem("taxi-active-screen")||selected;}catch(error){}
   showTaxiScreen(selected);
