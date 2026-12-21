@@ -91,7 +91,7 @@ main{padding:14px}
 </div><p class="muted" id="companyRates"></p>
 
 <section class="panel" id="installPanel" style="margin:18px 0">
-<div class="row"><img src="./icons/taxi-logo.svg" width="52" height="52" alt="" style="object-fit:contain"><div style="flex:1"><strong>Install My Taxi</strong><p id="installHelp" class="muted" style="margin:6px 0">Install on your phone to open in its own app window.</p></div><button type="button" id="installApp">Install app</button></div>
+<div class="row"><img src="./icons/taxi-logo.svg" width="52" height="52" alt="" style="object-fit:contain"><div style="flex:1"><strong>Install My Taxi</strong><p id="installHelp" class="muted" style="margin:6px 0">Install on your phone to open in its own app window. Huawei / Infinix: open this link in Chrome, tap ⋮ → Install app or Add to Home screen. Huawei Browser: tap menu → Add to home screen.</p></div><button type="button" id="installApp">Install app</button></div>
 </section>
 <section class="panel" style="margin:18px 0"><h2>Saved data and recovery</h2><p id="storageNotice" role="status" aria-live="polite"></p><p class="muted">Check your company, vehicle, shift and View month. Records are separate for each profile. Open this app in the same browser where you saved them.</p><div id="storedProfiles"></div><div class="row"><button type="button" class="secondary" id="recoverLocal">Recover missing days</button><button type="button" class="secondary" id="exportRaw">Download device recovery data</button></div><p class="muted">Download backup regularly. Device recovery copies do not protect against clearing browser data or losing this phone.</p></section>
 <label>View month
@@ -368,7 +368,7 @@ function showTaxiScreen(name,focus=false){
   screens.more.append(settings,document.getElementById("partnershipSection"),document.getElementById("installPanel"),fold("Saved data and recovery",[document.getElementById("storageNotice").closest("section.panel")]),main.querySelector("footer"));
   layout.remove();
   main.querySelector("h1").textContent="🚕 My Taxi";
-  const subtitle=main.querySelector("p.muted");subtitle.textContent="Your collections, calendar and targets in one place · v39";
+  const subtitle=main.querySelector("p.muted");subtitle.textContent="Your collections, calendar and targets in one place · v40";
   main.querySelector(".appByline").after(nav);
   config.forEach(([name])=>main.append(screens[name]));
   let selected="dashboard";try{selected=sessionStorage.getItem("taxi-active-screen")||selected;}catch(error){}
@@ -1437,7 +1437,7 @@ setInterval(() => {
     }else{
       help.textContent=/iPad|iPhone|iPod/.test(navigator.userAgent)
         ?"In Safari: Share → Add to Home Screen → Open as Web App (if shown) → Add."
-        :"Open this page in Chrome on your phone. Tap ⋮ → Install app, or Add to Home screen → Install. If only a shortcut appears, refresh online and try again.";
+        :"Huawei / Infinix: open this link in Chrome (not the phone browser), tap ⋮ → Install app or Add to Home screen → Install. Huawei Browser: tap menu → Add to home screen. If only a shortcut appears, refresh online in Chrome and try again.";
     }
   };
 })();
