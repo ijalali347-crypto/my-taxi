@@ -84,7 +84,7 @@ main{padding:14px}
 <p class="muted">Daily collections and monthly targets</p>
 <p class="appByline">my taxi by ÍBRÀHÎM JÀLÁLÎ</p>
 <label>Taxi company<select id="company"><option value="arabia">ARABIA TAXI</option><option value="dtc">DTC DRIVER’S</option><option value="kabi">KABI TAXI</option></select></label>
-<label>Shift<select id="shift"><option value="day">Day shift</option><option value="night">Night shift</option></select></label>
+<label>Shift<select id="shift"><option value="day">Day shift</option><option value="night">Night shift</option><option value="full">24 hour shift (Arabia Taxi)</option></select></label>
 <div id="kabiOptions" class="fields" hidden>
 <label>Vehicle<select id="kabiVehicle"><option value="innova">Toyota Innova</option><option value="camry">Toyota Camry</option><option value="sonata">Hyundai Sonata</option></select></label>
 <p class="muted" style="grid-column:1/-1">KABI collections and backups are kept separately for each vehicle and shift. Day shift booking is AED 5; night shift booking is AED 7. RTA is AED 2 per customer on both shifts.</p>
@@ -368,7 +368,7 @@ function showTaxiScreen(name,focus=false){
   screens.more.append(settings,document.getElementById("partnershipSection"),document.getElementById("installPanel"),fold("Saved data and recovery",[document.getElementById("storageNotice").closest("section.panel")]),main.querySelector("footer"));
   layout.remove();
   main.querySelector("h1").textContent="🚕 My Taxi";
-  const subtitle=main.querySelector("p.muted");subtitle.textContent="Your collections, calendar and targets in one place · v40";
+  const subtitle=main.querySelector("p.muted");subtitle.textContent="Your collections, calendar and targets in one place · v41";
   main.querySelector(".appByline").after(nav);
   config.forEach(([name])=>main.append(screens[name]));
   let selected="dashboard";try{selected=sessionStorage.getItem("taxi-active-screen")||selected;}catch(error){}
@@ -408,9 +408,9 @@ try {
   const v=localStorage.getItem("taxi-kabi-vehicle");
   const s=localStorage.getItem("taxi-shift-"+companyId)||(companyId==="kabi"?localStorage.getItem("taxi-kabi-shift"):null);
   if(KABI_VEHICLES[v])kabiVehicle=v;
-  if(["day","night"].includes(s))shift=s;
+  if(["day","night"].includes(s)||(companyId==="arabia"&&s==="full"))shift=s;
 }catch(error){}
-const profileId=companyId==="kabi"?kabiVehicle+"-"+shift:null;
+const profileId=companyId==="kabi"?kabiVehicle+"-"+shift:(companyId==="arabia"&&shift==="full"?"24h":null);
 const company = {...COMPANIES[companyId]};
 // Day shift booking charge is AED 5 in every company; night stays AED 7. RTA stays AED 2.
 company.booking=shift==="day"?5:7;
@@ -418,10 +418,13 @@ company.rta=2;
 if(companyId==="kabi") {
   company.target=KABI_VEHICLES[kabiVehicle][shift];
   company.name+=" · "+KABI_VEHICLES[kabiVehicle].name+" · "+shift+" shift";
+} else if(companyId==="arabia"&&shift==="full") {
+  company.target=600;
+  company.name+=" · 24 hour shift";
 } else {
   company.name+=" · "+shift+" shift";
 }
-const KEY = companyId === "arabia" ? "taxi-collection-v1" : companyId==="dtc" ? "taxi-collection-dtc-v1" : "taxi-collection-kabi-"+profileId+"-v1";
+const KEY = companyId === "arabia" ? (shift==="full"?"taxi-collection-arabia-24h-v1":"taxi-collection-v1") : companyId==="dtc" ? "taxi-collection-dtc-v1" : "taxi-collection-kabi-"+profileId+"-v1";
 const DAILY_TARGET = company.target;
 const $ = id => document.getElementById(id);
 const round = n => Math.round((n + Number.EPSILON) * 100) / 100;
@@ -780,7 +783,7 @@ function renderCollectionChart(summary){
  $("chartTips").textContent=money(summary.posTips);
  $("chartRange").textContent="My Collections · "+(companyId==="dtc"?summary.start+" to "+summary.end:summary.month);
  $("chartAverageNote").textContent="Average across "+data.days.length+" counted days so far. Missing days count as zero; accident/breakdown days are excluded. Collections exclude POS tips, Halab Peak and normal deductions.";
- const thresholdLabel=companyId==="arabia"?"35% commission threshold":"Daily target";
+ const thresholdLabel=companyId==="arabia"&&shift!=="full"?"35% commission threshold":"Daily target";
  $("chartTargetLegend").textContent=thresholdLabel+" · "+money(DAILY_TARGET);
  const host=$("dailyCollectionChart");host.replaceChildren();
  $("chartPicked").textContent=data.days.length?"Tap a day: blue = target achieved, yellow = below target. Grey = not entered.":"Save your first collection to see daily bars.";
@@ -827,7 +830,7 @@ function renderCollectionChart(summary){
   node("text",{x:x+barW/2,y:height-18,fill:"#727281","font-size":12,"text-anchor":"middle"},d.date.slice(8)+"/"+d.date.slice(5,7));
  });
  node("line",{x1:left,y1:y(DAILY_TARGET),x2:width-right,y2:y(DAILY_TARGET),stroke:"#3354bd","stroke-width":2,"stroke-dasharray":"7 5"});
- node("text",{x:left,y:y(DAILY_TARGET)-8,fill:"#3354bd","font-size":13,"font-weight":"bold"},companyId==="arabia"?"35% · AED "+DAILY_TARGET:"Target · AED "+DAILY_TARGET);
+ node("text",{x:left,y:y(DAILY_TARGET)-8,fill:"#3354bd","font-size":13,"font-weight":"bold"},companyId==="arabia"&&shift!=="full"?"35% · AED "+DAILY_TARGET:"Target · AED "+DAILY_TARGET);
  node("line",{x1:left,y1:y(data.average),x2:width-right,y2:y(data.average),stroke:"#cf2168","stroke-width":2.5});
  node("text",{x:width-right+8,y:y(data.average)+4,fill:"#cf2168","font-size":12,"font-weight":"bold"},data.average.toFixed(2));
  host.append(svg);
@@ -1097,8 +1100,8 @@ $("file").onchange = async () => {
       $("message").textContent="This backup belongs to "+(COMPANIES[backupCompany]?.name||"another company")+". Select that company first.";
       return;
     }
-    if(companyId==="kabi"&&data.profileId!==profileId){
-      $("message").textContent="Select the KABI vehicle and shift that match this backup ("+String(data.profileId||"unknown")+").";
+    if((companyId==="kabi"||shift==="full"||data.profileId==="24h")&&data.profileId!==profileId){
+      $("message").textContent="Select the vehicle and shift that match this backup ("+String(data.profileId||"unknown")+").";
       return;
     }
     for (const [date, record] of Object.entries(data.records)) {
@@ -1165,6 +1168,7 @@ $("csv").onclick = () => {
 $("company").value=companyId;
 $("kabiOptions").hidden=companyId!=="kabi";
 $("kabiVehicle").value=kabiVehicle;
+if(companyId!=="arabia")$("shift").querySelector('option[value="full"]').remove();
 $("shift").value=shift;
 function switchKabiProfile(){
   const current=records[$("date").value];
